@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chasker League</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<style>
+  :root{
+    --bg:#0F1428;
+    --bg-2:#151B36;
+    --panel:#1B2144;
+    --panel-2:#232B57;
+    --line: rgba(232,185,77,0.14);
+    --gold:#E8B94D;
+    --gold-dark:#B8892C;
+    --silver:#C7CDD9;
+    --bronze:#C1794F;
+    --cream:#F1EDE4;
+    --muted:#8A93BE;
+    --green:#6FA96A;
+    --red:#D9666B;
+
+    --font-display: 'Arial Narrow', 'Helvetica Neue Condensed', Arial, sans-serif;
+    --font-body: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    --font-mono: 'Courier New', Consolas, monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1200px 600px at 50% -10%, rgba(232,185,77,0.09), transparent 60%),
+      var(--bg);
+    color:var(--cream);
+    font-family:var(--font-body);
+    min-height:100vh;
+    padding-bottom:60px;
+  }
+  a{color:inherit;}
+
+  .wrap{max-width:980px;margin:0 auto;padding:0 20px;}
+
+  /* ---------- HEADER ---------- */
+  header.top{
+    padding:36px 0 26px;
+    border-bottom:1px solid var(--line);
+  }
+  .eyebrow{
+    font-family:var(--font-mono);
+    letter-spacing:0.28em;
+    font-size:11px;
+    color:var(--gold);
+    text-transform:uppercase;
+    margin:0 0 10px;
+  }
+  h1.brand{
+    font-family:var(--font-display);
+    font-weight:800;
+    letter-spacing:-0.01em;
+    font-size:clamp(34px,6vw,54px);
+    line-height:1;
+    text-transform:uppercase;
+    margin:0;
+    background:linear-gradient(180deg,#fff, var(--gold) 140%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    -webkit-text-fill-color:transparent;
+  }
+  .tagline{
+    color:var(--muted);
+    font-size:14.5px;
+    margin:10px 0 0;
+    max-width:520px;
+  }
+  .top-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    gap:20px;
+    flex-wrap:wrap;
+  }
+  button.manage-btn{
+    background:var(--gold);
+    color:#1a1305;
+    border:none;
+    font-family:var(--font-display);
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+    font-size:13.5px;
+    padding:12px 20px;
+    border-radius:8px;
+    cursor:pointer;
+    white-space:nowrap;
+    transition:transform .12s ease, box-shadow .12s ease;
+    box-shadow:0 6px 18px rgba(232,185,77,0.18);
+  }
+  button.manage-btn:hover{transform:translateY(-1px);}
+  button.manage-btn:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible{
+    outline:2px solid var(--gold);
+    outline-offset:2px;
+  }
+
+  /* ---------- SECTION LABELS ---------- */
+  .section-label{
+    font-family:var(--font-mono);
+    font-size:11px;
+    letter-spacing:0.22em;
+    text-transform:uppercase;
+    color:var(--muted);
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin:0 0 18px;
+  }
+  .section-label::after{
+    content:"";
+    flex:1;
+    height:1px;
+    background:var(--line);
+  }
+
+  section{padding:46px 0;}
+  section.border-top{border-top:1px solid var(--line);}
+
+  .rules-box{
+    display:flex;
+    flex-wrap:wrap;
+    gap:18px;
+    align-items:center;
+    font-size:13px;
+    color:var(--cream);
+  }
+  .rules-item{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+  }
+  .rules-item strong{color:var(--gold);font-family:var(--font-mono);}
+  .rules-item.muted{color:var(--muted);}
+  .rules-dot{
+    width:9px;height:9px;border-radius:50%;
+    display:inline-block;
+  }
+  .rules-dot.gold{background:var(--gold);}
+  .rules-dot.bronze{background:var(--bronze);}
+
+  /* ---------- TABS ---------- */
+  .tabs{
+    display:flex;
+    gap:6px;
+    margin-top:30px;
+    border-bottom:1px solid var(--line);
+  }
+  .tab-btn{
+    background:none;
+    border:none;
+    color:var(--muted);
+    font-family:var(--font-display);
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:0.03em;
+    font-size:14px;
+    padding:12px 16px;
+    cursor:pointer;
+    border-bottom:2px solid transparent;
+    margin-bottom:-1px;
+  }
+  .tab-btn.active{
+    color:var(--gold);
+    border-bottom-color:var(--gold);
+  }
+  .tab-btn:hover{color:var(--cream);}
+  .tab-panel{display:none;}
+  .tab-panel.active{display:block;}
+
+  /* ---------- STATS ---------- */
+  .stats-cards{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:14px;
+  }
+  @media(max-width:700px){.stats-cards{grid-template-columns:repeat(2,1fr);}}
+  .stat-card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:16px;
+  }
+  .stat-card .val{
+    font-family:var(--font-mono);
+    font-variant-numeric:tabular-nums;
+    color:var(--gold);
+    font-size:26px;
+    font-weight:700;
+    line-height:1;
+    margin-bottom:6px;
+  }
+  .stat-card .lbl{
+    font-size:12px;
+    color:var(--muted);
+    line-height:1.3;
+  }
+  .stat-card .sub{
+    font-size:12.5px;
+    color:var(--cream);
+    margin-top:4px;
+  }
+  .bars-zone{display:flex;flex-direction:column;gap:10px;}
+  .bar-row{display:flex;align-items:center;gap:12px;}
+  .bar-name{
+    width:80px;
+    flex-shrink:0;
+    font-size:13px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .bar-track{
+    flex:1;
+    height:14px;
+    background:var(--panel);
+    border-radius:7px;
+    overflow:hidden;
+  }
+  .bar-fill{
+    height:100%;
+    background:linear-gradient(90deg,var(--gold-dark),var(--gold));
+    border-radius:7px;
+  }
+  .bar-val{
+    width:26px;
+    text-align:right;
+    font-family:var(--font-mono);
+    font-size:12.5px;
+    color:var(--muted);
+  }
+
+  /* ---------- PODIUM ---------- */
+  .podium-empty{
+    color:var(--muted);
+    font-size:14px;
+    padding:30px 0;
+    text-align:center;
+  }
+  .podium-empty button{
+    margin-top:10px;
+  }
+  .podium{
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+    gap:14px;
+    padding-top:10px;
+  }
+  .p-slot{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    width:150px;
+  }
+  .p-avatar{
+    width:56px;height:56px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--font-display);font-weight:800;font-size:20px;
+    color:#1a1305;
+    margin-bottom:10px;
+    border:3px solid var(--bg);
+    box-shadow:0 0 0 2px var(--line);
+  }
+  .p-name{
+    font-weight:700;font-size:14.5px;text-align:center;
+    margin-bottom:2px;
+    max-width:140px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .p-pts{
+    font-family:var(--font-mono);
+    font-variant-numeric:tabular-nums;
+    color:var(--gold);
+    font-size:15px;
+    margin-bottom:10px;
+  }
+  .p-block{
+    width:100%;
+    border-radius:8px 8px 0 0;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding-top:8px;
+    font-family:var(--font-display);
+    font-weight:800;
+    font-size:26px;
+  }
+  .slot-1 .p-block{height:120px;background:linear-gradient(180deg,var(--gold),var(--gold-dark));color:#1a1305;}
+  .slot-2 .p-block{height:88px;background:linear-gradient(180deg,var(--silver),#9AA2B8);color:#171a25;}
+  .slot-3 .p-block{height:64px;background:linear-gradient(180deg,var(--bronze),#8A4E2E);color:#1c0f06;}
+  .slot-1 .p-avatar{background:var(--gold);}
+  .slot-2 .p-avatar{background:var(--silver);}
+  .slot-3 .p-avatar{background:var(--bronze);}
+  .slot-1{order:2;}
+  .slot-2{order:1;}
+  .slot-3{order:3;}
+  .trophy-wrap{
+    text-align:center;
+    margin-bottom:6px;
+  }
+
+  /* ---------- TABLE ---------- */
+  .table-scroll{overflow-x:auto;}
+  table.score{
+    width:100%;
+    border-collapse:collapse;
+    min-width:520px;
+  }
+  table.score th, table.score td{
+    padding:12px 10px;
+    text-align:left;
+    border-bottom:1px solid var(--line);
+    font-size:14px;
+  }
+  table.score th{
+    font-family:var(--font-mono);
+    font-size:11px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--muted);
+    font-weight:400;
+  }
+  table.score td.num, table.score th.num{
+    font-family:var(--font-mono);
+    font-variant-numeric:tabular-nums;
+    text-align:right;
+  }
+  table.score td.pts{color:var(--gold);font-weight:700;}
+  table.score tr:hover td{background:rgba(255,255,255,0.02);}
+  .rank-badge{
+    font-family:var(--font-mono);
+    color:var(--muted);
+  }
+  .rank-badge.r1{color:var(--gold);}
+  .rank-badge.r2{color:var(--silver);}
+  .rank-badge.r3{color:var(--bronze);}
+  .name-cell{display:flex;align-items:center;gap:10px;}
+  .mini-avatar{
+    width:28px;height:28px;border-radius:50%;
+    background:var(--panel-2);
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--font-display);font-weight:800;font-size:12px;
+    flex-shrink:0;
+  }
+  .medal-count{
+    font-family:var(--font-mono);
+    font-size:12px;
+    color:var(--muted);
+  }
+  .empty-row td{color:var(--muted);text-align:center;padding:26px 10px;}
+
+  /* ---------- HISTORY ---------- */
+  .history-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:28px;
+  }
+  @media(max-width:640px){.history-grid{grid-template-columns:1fr;}}
+  .history-title{
+    font-family:var(--font-display);
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:0.02em;
+    font-size:17px;
+    margin:0 0 14px;
+    color:var(--gold);
+  }
+  ul.hist-list{list-style:none;margin:0;padding:0;}
+  ul.hist-list li{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    padding:10px 0;
+    border-bottom:1px solid var(--line);
+    font-size:14px;
+  }
+  ul.hist-list li .when{
+    color:var(--muted);
+    font-family:var(--font-mono);
+    font-size:12.5px;
+    white-space:nowrap;
+  }
+  .empty-hist{color:var(--muted);font-size:13.5px;padding:10px 0;}
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    text-align:center;
+    color:var(--muted);
+    font-size:12px;
+    padding:30px 0 0;
+  }
+
+  /* ---------- ADMIN PANEL (slide-over) ---------- */
+  .overlay{
+    position:fixed;inset:0;
+    background:rgba(6,8,18,0.6);
+    backdrop-filter:blur(2px);
+    opacity:0;pointer-events:none;
+    transition:opacity .2s ease;
+    z-index:40;
+  }
+  .overlay.open{opacity:1;pointer-events:auto;}
+  .panel{
+    position:fixed;
+    top:0;right:0;
+    height:100%;
+    width:min(440px, 100%);
+    background:var(--bg-2);
+    border-left:1px solid var(--line);
+    transform:translateX(100%);
+    transition:transform .25s ease;
+    z-index:41;
+    overflow-y:auto;
+    padding:26px 24px 60px;
+  }
+  .panel.open{transform:translateX(0);}
+  .panel-head{
+    display:flex;justify-content:space-between;align-items:center;
+    margin-bottom:20px;
+  }
+  .panel-head h2{
+    font-family:var(--font-display);
+    text-transform:uppercase;
+    font-size:20px;
+    margin:0;
+  }
+  .close-btn{
+    background:none;border:1px solid var(--line);
+    color:var(--cream);
+    width:32px;height:32px;border-radius:50%;
+    cursor:pointer;font-size:16px;
+    line-height:1;
+  }
+  .panel h3{
+    font-family:var(--font-mono);
+    font-size:11px;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    color:var(--gold);
+    margin:26px 0 12px;
+  }
+  .panel h3:first-of-type{margin-top:0;}
+  .field{margin-bottom:10px;}
+  .field label{
+    display:block;
+    font-size:12px;
+    color:var(--muted);
+    margin-bottom:5px;
+  }
+  .field input, .field select{
+    width:100%;
+    background:var(--panel);
+    border:1px solid var(--line);
+    color:var(--cream);
+    padding:9px 10px;
+    border-radius:6px;
+    font-size:14px;
+    font-family:var(--font-body);
+  }
+  .field-row{display:flex;gap:10px;}
+  .field-row .field{flex:1;}
+  .submit-btn{
+    width:100%;
+    background:var(--gold);
+    color:#1a1305;
+    border:none;
+    font-weight:700;
+    padding:10px;
+    border-radius:6px;
+    cursor:pointer;
+    margin-top:6px;
+    font-size:14px;
+  }
+  .submit-btn:hover{background:#f0c766;}
+  .item-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    padding:8px 0;
+    border-bottom:1px solid var(--line);
+    font-size:13px;
+  }
+  .item-row .meta{color:var(--muted);font-size:12px;}
+  .del-btn{
+    background:none;
+    border:1px solid rgba(217,102,107,0.4);
+    color:var(--red);
+    border-radius:5px;
+    padding:4px 9px;
+    font-size:12px;
+    cursor:pointer;
+    flex-shrink:0;
+  }
+  .del-btn:hover{background:rgba(217,102,107,0.12);}
+  .hint{color:var(--muted);font-size:12px;margin-top:4px;}
+  .status-msg{
+    font-size:12.5px;
+    color:var(--green);
+    min-height:16px;
+    margin-top:4px;
+  }
+  .status-msg.error{color:var(--red);}
+  .divider-space{height:6px;}
+  .toggle-list-btn{
+    background:none;border:none;color:var(--muted);
+    font-family:var(--font-mono);font-size:11.5px;
+    letter-spacing:0.08em;text-transform:uppercase;
+    cursor:pointer;padding:0;margin-bottom:8px;text-decoration:underline;
+  }
+  .collapsible{display:none;}
+  .collapsible.open{display:block;}
+  .loading-screen{
+    min-height:60vh;display:flex;align-items:center;justify-content:center;
+    color:var(--muted);font-family:var(--font-mono);font-size:13px;
+  }
+</style>
+</head>
+<body>
+
+<div id="loading" class="loading-screen">Cargando el torneo…</div>
+<div id="app" class="wrap" style="display:none;">
+
+  <header class="top">
+    <div class="top-row">
+      <div>
+        <p class="eyebrow">Torneo entre amigos</p>
+        <h1 class="brand">Chasker League</h1>
+        <p class="tagline">Chasker del Mes cada mes, Chasker del Año una vez por temporada. Acá queda todo asentado.</p>
+      </div>
+      <button class="manage-btn" id="openPanelBtn">Gestionar</button>
+    </div>
+  </header>
+
+  <section style="padding-top:26px; padding-bottom:0;">
+    <div class="rules-box">
+      <span class="rules-item"><span class="rules-dot gold"></span> Chasker del Mes (CDM) <strong>+10 pts</strong></span>
+      <span class="rules-item"><span class="rules-dot bronze"></span> Chasker del Año (CDA) <strong>+50 pts</strong></span>
+    </div>
+  </section>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="general" role="tab">General</button>
+    <button class="tab-btn" data-tab="historial" role="tab">Historial</button>
+    <button class="tab-btn" data-tab="stats" role="tab">Estadísticas</button>
+  </nav>
+
+  <div class="tab-panel active" data-panel="general">
+    <section>
+      <p class="section-label">Podio actual</p>
+      <div id="podiumZone"></div>
+    </section>
+
+    <section class="border-top">
+      <p class="section-label">Tabla de posiciones</p>
+      <div class="table-scroll">
+        <table class="score">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Jugador</th>
+              <th class="num">CDM</th>
+              <th class="num">CDA</th>
+              <th class="num">Puntos</th>
+            </tr>
+          </thead>
+          <tbody id="scoreTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div class="tab-panel" data-panel="historial">
+    <section>
+      <p class="section-label">Historial</p>
+      <div class="history-grid">
+        <div>
+          <p class="history-title">🏅 Chasker del Mes</p>
+          <ul class="hist-list" id="cdmHistList"></ul>
+        </div>
+        <div>
+          <p class="history-title">🏆 Chasker del Año</p>
+          <ul class="hist-list" id="cdaHistList"></ul>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="tab-panel" data-panel="stats">
+    <section>
+      <p class="section-label">Estadísticas</p>
+      <div class="stats-cards" id="statsCards"></div>
+
+      <p class="history-title" style="margin-top:32px;">Reparto de Chasker del Mes</p>
+      <div id="statsBars" class="bars-zone"></div>
+
+      <p class="history-title" style="margin-top:32px;">Curiosidades</p>
+      <ul class="hist-list" id="statsFacts"></ul>
+    </section>
+  </div>
+
+  <footer>Los datos se guardan y son compartidos entre todos los que abren esta página.</footer>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<div class="panel" id="panel">
+  <div class="panel-head">
+    <h2>Gestionar</h2>
+    <button class="close-btn" id="closePanelBtn" aria-label="Cerrar">✕</button>
+  </div>
+
+  <h3>Agregar participante</h3>
+  <div class="field">
+    <label for="newPlayerName">Nombre</label>
+    <input id="newPlayerName" type="text" placeholder="Ej: Nico" maxlength="40">
+  </div>
+  <button class="submit-btn" id="addPlayerBtn">Agregar participante</button>
+  <div class="status-msg" id="addPlayerStatus"></div>
+
+  <div class="divider-space"></div>
+  <button class="toggle-list-btn" id="togglePlayersList">Ver / eliminar participantes</button>
+  <div class="collapsible" id="playersListZone"></div>
+
+  <h3>Otorgar Chasker del Mes</h3>
+  <div class="field">
+    <label for="cdmPlayer">Ganador</label>
+    <select id="cdmPlayer"></select>
+  </div>
+  <div class="field-row">
+    <div class="field">
+      <label for="cdmMonth">Mes</label>
+      <select id="cdmMonth"></select>
+    </div>
+    <div class="field">
+      <label for="cdmYear">Año</label>
+      <input id="cdmYear" type="number" min="2000" max="2100">
+    </div>
+  </div>
+  <div class="field">
+    <label for="cdmPoints">Puntos que otorga</label>
+    <input id="cdmPoints" type="number" value="10">
+  </div>
+  <button class="submit-btn" id="giveCdmBtn">Otorgar Chasker del Mes</button>
+  <div class="status-msg" id="cdmStatus"></div>
+
+  <h3>Otorgar Chasker del Año</h3>
+  <div class="field">
+    <label for="cdaPlayer">Ganador</label>
+    <select id="cdaPlayer"></select>
+  </div>
+  <div class="field">
+    <label for="cdaYear">Año</label>
+    <input id="cdaYear" type="number" min="2000" max="2100">
+  </div>
+  <div class="field">
+    <label for="cdaPoints">Puntos que otorga</label>
+    <input id="cdaPoints" type="number" value="50">
+  </div>
+  <button class="submit-btn" id="giveCdaBtn">Otorgar Chasker del Año</button>
+  <div class="status-msg" id="cdaStatus"></div>
+
+  <h3>Ajustar puntos manualmente</h3>
+  <div class="field">
+    <label for="adjPlayer">Jugador</label>
+    <select id="adjPlayer"></select>
+  </div>
+  <div class="field">
+    <label for="adjPoints">Puntos (podés usar negativos)</label>
+    <input id="adjPoints" type="number" value="0">
+  </div>
+  <div class="field">
+    <label for="adjNote">Motivo (opcional)</label>
+    <input id="adjNote" type="text" maxlength="60" placeholder="Ej: bonus por anfitrión">
+  </div>
+  <button class="submit-btn" id="adjBtn">Aplicar ajuste</button>
+  <div class="status-msg" id="adjStatus"></div>
+
+  <div class="divider-space"></div>
+  <button class="toggle-list-btn" id="toggleHistoryList">Ver / eliminar movimientos</button>
+  <div class="collapsible" id="txListZone"></div>
+</div>
+
+<script>
+// ⚠️ Pegá aquí los datos de TU proyecto de Supabase (Configuración → API)
+const SUPABASE_URL = 'https://lkfracuzyqhvovudmmwq.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_FZXdfpplJtTyJDwRZYX5RQ_wBuBdzbh';
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const MONTHS = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+
+let data = { players: [], transactions: [] };
+
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+
+/* ---------------- SEED (historial inicial) ---------------- */
+const SEED_PLAYERS = ["Willy","Facu","Titi","Alsa","Lopre","Toba","Gramma","Coggi","Juani","Cesa","Polo","Nico","Nano","Ale"];
+
+// month: 0=Enero ... 11=Diciembre
+const SEED_CDM = [
+  {year:2022, month:8,  name:"Ale"},
+  {year:2022, month:9,  name:"Lopre"},
+  {year:2022, month:10, name:"Alsa"},
+  {year:2022, month:11, name:"Polo"},
+
+  {year:2023, month:0,  name:"Nico"},
+  {year:2023, month:1,  name:"Juani"},
+  {year:2023, month:2,  name:"Toba"},
+  {year:2023, month:3,  name:"Lopre"},
+  {year:2023, month:4,  name:"Alsa"},
+  {year:2023, month:5,  name:"Coggi"},
+  {year:2023, month:6,  name:"Titi"},
+  {year:2023, month:7,  name:"Nano"},
+  {year:2023, month:8,  name:"Willy"},
+  {year:2023, month:9,  name:"Cesa"},
+  {year:2023, month:10, name:"Polo"},
+  {year:2023, month:11, name:"Alsa"},
+
+  {year:2024, month:0,  name:"Cesa"},
+  {year:2024, month:1,  name:"Juani"},
+  {year:2024, month:2,  name:"Ale"},
+  {year:2024, month:3,  name:"Facu"},
+  {year:2024, month:4,  name:"Toba"},
+  {year:2024, month:5,  name:"Titi"},
+  {year:2024, month:6,  name:"Toba"},
+  {year:2024, month:7,  name:"Ale"},
+  {year:2024, month:8,  name:"Nano"},
+  {year:2024, month:9,  name:"Polo"},
+  {year:2024, month:10, name:"Titi"},
+  {year:2024, month:11, name:"Lopre"},
+
+  {year:2025, month:0,  name:"Lopre"},
+  {year:2025, month:1,  name:"Polo"},
+  {year:2025, month:2,  name:"Titi"},
+  {year:2025, month:3,  name:"Facu"},
+  {year:2025, month:4,  name:"Toba"},
+  {year:2025, month:5,  name:"Alsa"},
+  {year:2025, month:6,  name:"Cesa"},
+  {year:2025, month:7,  name:"Facu"},
+  {year:2025, month:8,  name:"Nico"},
+  {year:2025, month:9,  name:"Nano"},
+  {year:2025, month:10, name:"Coggi"},
+  {year:2025, month:11, name:"Alsa"},
+
+  {year:2026, month:0,  name:"Juani"},
+  {year:2026, month:1,  name:"Titi"},
+  {year:2026, month:2,  name:"Alsa"},
+  {year:2026, month:3,  name:"Facu"},
+  {year:2026, month:4,  name:"Toba"},
+  {year:2026, month:5,  name:"Alsa"},
+];
+
+const SEED_CDA = [
+  {year:2021, name:"Cesa"},
+  {year:2022, name:"Titi"},
+  {year:2023, name:"Polo"},
+  {year:2024, name:"Toba"},
+  {year:2025, name:"Ale"},
+];
+
+function buildSeedData(){
+  const nameToId = {};
+  const players = SEED_PLAYERS.map(name => {
+    const id = uid();
+    nameToId[name] = id;
+    return { id, name };
+  });
+  let ts = Date.parse('2022-09-01T00:00:00Z');
+  const cdmTx = SEED_CDM.map(e => {
+    ts += 1000;
+    return {
+      id: uid(),
+      playerId: nameToId[e.name],
+      type: 'cdm',
+      month: e.month,
+      year: e.year,
+      points: 10,
+      createdAt: ts
+    };
+  });
+  const cdaTx = SEED_CDA.map(e => {
+    ts += 1000;
+    return {
+      id: uid(),
+      playerId: nameToId[e.name],
+      type: 'cda',
+      year: e.year,
+      points: 50,
+      createdAt: ts
+    };
+  });
+  return { players, transactions: [...cdmTx, ...cdaTx] };
+}
+
+async function loadData(){
+  try{
+    const { data: row, error } = await supabaseClient
+      .from('torneo')
+      .select('payload')
+      .eq('id', 'main')
+      .maybeSingle();
+    if(error) throw error;
+    if(row && row.payload){
+      data = row.payload;
+      if(!data.players) data.players = [];
+      if(!data.transactions) data.transactions = [];
+    } else {
+      data = buildSeedData();
+      await saveData();
+    }
+  }catch(e){
+    console.error('Error cargando desde Supabase', e);
+    data = buildSeedData();
+  }
+}
+
+async function saveData(){
+  try{
+    const { error } = await supabaseClient
+      .from('torneo')
+      .upsert({ id: 'main', payload: data });
+    if(error){ console.error('No se pudo guardar en Supabase', error); }
+  }catch(e){
+    console.error('Error guardando en Supabase', e);
+  }
+}
+
+function initials(name){
+  return name.trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+}
+
+function pointsFor(playerId){
+  return data.transactions.filter(t=>t.playerId===playerId).reduce((sum,t)=>sum + Number(t.points||0), 0);
+}
+function countFor(playerId, type){
+  return data.transactions.filter(t=>t.playerId===playerId && t.type===type).length;
+}
+
+function rankedPlayers(){
+  return data.players
+    .map(p => ({...p, points: pointsFor(p.id), cdm: countFor(p.id,'cdm'), cda: countFor(p.id,'cda')}))
+    .sort((a,b)=> b.points - a.points);
+}
+
+/* ---------------- RENDER: PODIUM ---------------- */
+function renderPodium(){
+  const zone = document.getElementById('podiumZone');
+  const ranked = rankedPlayers();
+  if(ranked.length === 0){
+    zone.innerHTML = `<div class="podium-empty">Todavía no hay participantes cargados.<br>Agregá al primer competidor desde "Gestionar".</div>`;
+    return;
+  }
+  const top3 = ranked.slice(0,3);
+  const slots = [top3[1], top3[0], top3[2]]; // orden visual: 2,1,3 (usamos order css real para 1,2,3)
+  let html = '<div class="trophy-wrap" style="font-size:34px;">🏆</div><div class="podium">';
+  const slotClasses = ['slot-2','slot-1','slot-3'];
+  const heights = ['2','1','3'];
+  top3.forEach((p, idx) => {
+    if(!p) return;
+    const slotClass = idx===0 ? 'slot-1' : idx===1 ? 'slot-2' : 'slot-3';
+    html += `
+      <div class="p-slot ${slotClass}">
+        <div class="p-avatar">${initials(p.name)}</div>
+        <div class="p-name">${escapeHtml(p.name)}</div>
+        <div class="p-pts">${p.points} pts</div>
+        <div class="p-block">${idx+1}</div>
+      </div>`;
+  });
+  html += '</div>';
+  zone.innerHTML = html;
+}
+
+/* ---------------- RENDER: TABLE ---------------- */
+function renderTable(){
+  const body = document.getElementById('scoreTableBody');
+  const ranked = rankedPlayers();
+  if(ranked.length === 0){
+    body.innerHTML = `<tr class="empty-row"><td colspan="5">Sin participantes todavía.</td></tr>`;
+    return;
+  }
+  body.innerHTML = ranked.map((p, i) => {
+    const rankClass = i===0?'r1':i===1?'r2':i===2?'r3':'';
+    return `
+      <tr>
+        <td><span class="rank-badge ${rankClass}">${i+1}</span></td>
+        <td>
+          <div class="name-cell">
+            <div class="mini-avatar">${initials(p.name)}</div>
+            <span>${escapeHtml(p.name)}</span>
+          </div>
+        </td>
+        <td class="num"><span class="medal-count">${p.cdm}</span></td>
+        <td class="num"><span class="medal-count">${p.cda}</span></td>
+        <td class="num pts">${p.points}</td>
+      </tr>`;
+  }).join('');
+}
+
+/* ---------------- RENDER: HISTORY ---------------- */
+function renderHistory(){
+  const cdmList = data.transactions.filter(t=>t.type==='cdm').sort((a,b)=> (b.year-a.year) || (b.month-a.month));
+  const cdaList = data.transactions.filter(t=>t.type==='cda').sort((a,b)=> b.year-a.year);
+
+  const cdmZone = document.getElementById('cdmHistList');
+  cdmZone.innerHTML = cdmList.length === 0
+    ? '<div class="empty-hist">Todavía no se otorgó ningún Chasker del Mes.</div>'
+    : cdmList.map(t => {
+        const player = data.players.find(p=>p.id===t.playerId);
+        return `<li><span>${escapeHtml(player ? player.name : '—')}</span><span class="when">${MONTHS[t.month]} ${t.year}</span></li>`;
+      }).join('');
+
+  const cdaZone = document.getElementById('cdaHistList');
+  cdaZone.innerHTML = cdaList.length === 0
+    ? '<div class="empty-hist">Todavía no se otorgó ningún Chasker del Año.</div>'
+    : cdaList.map(t => {
+        const player = data.players.find(p=>p.id===t.playerId);
+        return `<li><span>${escapeHtml(player ? player.name : '—')}</span><span class="when">${t.year}</span></li>`;
+      }).join('');
+}
+
+/* ---------------- RENDER: ADMIN SELECTS/LISTS ---------------- */
+function renderPlayerSelects(){
+  const opts = data.players.length === 0
+    ? '<option value="">Agregá un participante primero</option>'
+    : data.players.map(p=>`<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
+  ['cdmPlayer','cdaPlayer','adjPlayer'].forEach(id => {
+    document.getElementById(id).innerHTML = opts;
+  });
+}
+
+function renderMonthSelect(){
+  const sel = document.getElementById('cdmMonth');
+  sel.innerHTML = MONTHS.map((m,i)=>`<option value="${i}">${m}</option>`).join('');
+  const now = new Date();
+  sel.value = now.getMonth();
+  document.getElementById('cdmYear').value = now.getFullYear();
+  document.getElementById('cdaYear').value = now.getFullYear();
+}
+
+function renderPlayersListZone(){
+  const zone = document.getElementById('playersListZone');
+  if(data.players.length === 0){
+    zone.innerHTML = '<div class="hint">No hay participantes cargados.</div>';
+    return;
+  }
+  zone.innerHTML = data.players.map(p => `
+    <div class="item-row">
+      <span>${escapeHtml(p.name)} <span class="meta">(${pointsFor(p.id)} pts)</span></span>
+      <button class="del-btn" data-del-player="${p.id}">Eliminar</button>
+    </div>`).join('');
+}
+
+function renderTxListZone(){
+  const zone = document.getElementById('txListZone');
+  const sorted = [...data.transactions].sort((a,b)=> (b.createdAt||0) - (a.createdAt||0));
+  if(sorted.length === 0){
+    zone.innerHTML = '<div class="hint">No hay movimientos registrados.</div>';
+    return;
+  }
+  zone.innerHTML = sorted.map(t => {
+    const player = data.players.find(p=>p.id===t.playerId);
+    const label = t.type === 'cdm' ? `CDM · ${MONTHS[t.month]} ${t.year}`
+                : t.type === 'cda' ? `CDA · ${t.year}`
+                : `Ajuste${t.note ? ' · ' + escapeHtml(t.note) : ''}`;
+    return `
+      <div class="item-row">
+        <span>${escapeHtml(player ? player.name : '—')} <span class="meta">${label} · ${t.points>0?'+':''}${t.points} pts</span></span>
+        <button class="del-btn" data-del-tx="${t.id}">Eliminar</button>
+      </div>`;
+  }).join('');
+}
+
+/* ---------------- RENDER: STATS ---------------- */
+function longestStreak(){
+  const cdm = data.transactions.filter(t=>t.type==='cdm')
+    .sort((a,b)=> (a.year-b.year) || (a.month-b.month));
+  let best = { playerId:null, len:0 };
+  let curId = null, curLen = 0, prevYear=null, prevMonth=null;
+  cdm.forEach(t => {
+    const consecutive = prevYear!==null && (
+      (t.year===prevYear && t.month===prevMonth+1) ||
+      (t.year===prevYear+1 && prevMonth===11 && t.month===0)
+    );
+    if(t.playerId===curId && consecutive){
+      curLen += 1;
+    } else {
+      curId = t.playerId; curLen = 1;
+    }
+    if(curLen > best.len){ best = { playerId: curId, len: curLen }; }
+    prevYear = t.year; prevMonth = t.month;
+  });
+  return best;
+}
+
+function computeStats(){
+  const ranked = rankedPlayers();
+  const cdmTx = data.transactions.filter(t=>t.type==='cdm');
+  const cdaTx = data.transactions.filter(t=>t.type==='cda');
+  const totalPts = ranked.reduce((s,p)=>s+p.points,0);
+
+  const topCdm = [...ranked].sort((a,b)=> b.cdm - a.cdm)[0];
+  const topCda = [...ranked].sort((a,b)=> b.cda - a.cda)[0];
+  const zeroWins = ranked.filter(p => p.cdm===0 && p.cda===0);
+  const streak = longestStreak();
+  const streakPlayer = data.players.find(p=>p.id===streak.playerId);
+
+  return {
+    totalCdm: cdmTx.length,
+    totalCda: cdaTx.length,
+    totalPlayers: data.players.length,
+    avgPts: ranked.length ? Math.round(totalPts / ranked.length) : 0,
+    topCdm, topCda, zeroWins, streak, streakPlayer
+  };
+}
+
+function renderStats(){
+  const s = computeStats();
+  const cardsZone = document.getElementById('statsCards');
+  cardsZone.innerHTML = `
+    <div class="stat-card">
+      <div class="val">${s.totalCdm}</div>
+      <div class="lbl">Chasker del Mes otorgados</div>
+    </div>
+    <div class="stat-card">
+      <div class="val">${s.totalCda}</div>
+      <div class="lbl">Chasker del Año otorgados</div>
+    </div>
+    <div class="stat-card">
+      <div class="val">${s.totalPlayers}</div>
+      <div class="lbl">Participantes en carrera</div>
+    </div>
+    <div class="stat-card">
+      <div class="val">${s.avgPts}</div>
+      <div class="lbl">Puntos promedio por jugador</div>
+    </div>
+  `;
+
+  const barsZone = document.getElementById('statsBars');
+  const ranked = rankedPlayers().filter(p => p.cdm > 0).sort((a,b)=> b.cdm - a.cdm);
+  const maxCdm = ranked.length ? ranked[0].cdm : 1;
+  barsZone.innerHTML = ranked.length === 0
+    ? '<div class="empty-hist">Todavía no hay Chasker del Mes registrados.</div>'
+    : ranked.map(p => `
+      <div class="bar-row">
+        <div class="bar-name">${escapeHtml(p.name)}</div>
+        <div class="bar-track"><div class="bar-fill" style="width:${(p.cdm/maxCdm*100).toFixed(0)}%"></div></div>
+        <div class="bar-val">${p.cdm}</div>
+      </div>`).join('');
+
+  const factsZone = document.getElementById('statsFacts');
+  const facts = [];
+  if(s.topCdm && s.topCdm.cdm > 0){
+    facts.push(`<li><span>Más Chasker del Mes ganados</span><span class="when">${escapeHtml(s.topCdm.name)} · ${s.topCdm.cdm}</span></li>`);
+  }
+  if(s.topCda && s.topCda.cda > 0){
+    facts.push(`<li><span>Más Chasker del Año ganados</span><span class="when">${escapeHtml(s.topCda.name)} · ${s.topCda.cda}</span></li>`);
+  }
+  if(s.streakPlayer && s.streak.len > 1){
+    facts.push(`<li><span>Racha más larga de CDM consecutivos</span><span class="when">${escapeHtml(s.streakPlayer.name)} · ${s.streak.len} meses</span></li>`);
+  }
+  if(s.zeroWins.length > 0){
+    facts.push(`<li><span>Todavía sin ningún Chasker</span><span class="when">${s.zeroWins.map(p=>escapeHtml(p.name)).join(', ')}</span></li>`);
+  }
+  facts.push(`<li><span>Chasker más culo roto</span><span class="when">Cesa</span></li>`);
+  factsZone.innerHTML = facts.length === 0
+    ? '<div class="empty-hist">Todavía no hay suficientes datos para sacar curiosidades.</div>'
+    : facts.join('');
+}
+
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+}
+
+function renderAll(){
+  renderPodium();
+  renderTable();
+  renderHistory();
+  renderStats();
+  renderPlayerSelects();
+  renderPlayersListZone();
+  renderTxListZone();
+}
+
+function setStatus(elId, msg, isError=false){
+  const el = document.getElementById(elId);
+  el.textContent = msg;
+  el.classList.toggle('error', isError);
+  if(msg) setTimeout(()=>{ if(el.textContent===msg) el.textContent=''; }, 3000);
+}
+
+/* ---------------- EVENTS ---------------- */
+const ADMIN_PIN = '2815';
+
+document.getElementById('openPanelBtn').addEventListener('click', () => {
+  const entered = prompt('PIN para gestionar:');
+  if(entered === null) return;
+  if(entered.trim() !== ADMIN_PIN){
+    alert('PIN incorrecto.');
+    return;
+  }
+  document.getElementById('panel').classList.add('open');
+  document.getElementById('overlay').classList.add('open');
+});
+function closePanel(){
+  document.getElementById('panel').classList.remove('open');
+  document.getElementById('overlay').classList.remove('open');
+}
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelector(`.tab-panel[data-panel="${btn.dataset.tab}"]`).classList.add('active');
+  });
+});
+
+document.getElementById('closePanelBtn').addEventListener('click', closePanel);
+document.getElementById('overlay').addEventListener('click', closePanel);
+
+document.getElementById('togglePlayersList').addEventListener('click', (e) => {
+  document.getElementById('playersListZone').classList.toggle('open');
+});
+document.getElementById('toggleHistoryList').addEventListener('click', (e) => {
+  document.getElementById('txListZone').classList.toggle('open');
+});
+
+document.getElementById('addPlayerBtn').addEventListener('click', async () => {
+  const input = document.getElementById('newPlayerName');
+  const name = input.value.trim();
+  if(!name){ setStatus('addPlayerStatus','Escribí un nombre.', true); return; }
+  if(data.players.some(p=>p.name.toLowerCase()===name.toLowerCase())){
+    setStatus('addPlayerStatus','Ese participante ya existe.', true); return;
+  }
+  data.players.push({ id: uid(), name });
+  await saveData();
+  input.value = '';
+  setStatus('addPlayerStatus','Participante agregado.');
+  renderAll();
+});
+
+document.getElementById('giveCdmBtn').addEventListener('click', async () => {
+  const playerId = document.getElementById('cdmPlayer').value;
+  if(!playerId){ setStatus('cdmStatus','Elegí un ganador.', true); return; }
+  const month = Number(document.getElementById('cdmMonth').value);
+  const year = Number(document.getElementById('cdmYear').value);
+  const points = Number(document.getElementById('cdmPoints').value) || 0;
+  data.transactions.push({ id: uid(), playerId, type:'cdm', month, year, points, createdAt: Date.now() });
+  await saveData();
+  setStatus('cdmStatus','Chasker del Mes otorgado.');
+  renderAll();
+});
+
+document.getElementById('giveCdaBtn').addEventListener('click', async () => {
+  const playerId = document.getElementById('cdaPlayer').value;
+  if(!playerId){ setStatus('cdaStatus','Elegí un ganador.', true); return; }
+  const year = Number(document.getElementById('cdaYear').value);
+  const points = Number(document.getElementById('cdaPoints').value) || 0;
+  data.transactions.push({ id: uid(), playerId, type:'cda', year, points, createdAt: Date.now() });
+  await saveData();
+  setStatus('cdaStatus','Chasker del Año otorgado.');
+  renderAll();
+});
+
+document.getElementById('adjBtn').addEventListener('click', async () => {
+  const playerId = document.getElementById('adjPlayer').value;
+  if(!playerId){ setStatus('adjStatus','Elegí un jugador.', true); return; }
+  const points = Number(document.getElementById('adjPoints').value) || 0;
+  const note = document.getElementById('adjNote').value.trim();
+  data.transactions.push({ id: uid(), playerId, type:'ajuste', points, note, createdAt: Date.now() });
+  await saveData();
+  document.getElementById('adjNote').value = '';
+  setStatus('adjStatus','Ajuste aplicado.');
+  renderAll();
+});
+
+document.addEventListener('click', async (e) => {
+  const delPlayerId = e.target.getAttribute('data-del-player');
+  if(delPlayerId){
+    if(!confirm('¿Eliminar este participante y todos sus movimientos?')) return;
+    data.players = data.players.filter(p=>p.id!==delPlayerId);
+    data.transactions = data.transactions.filter(t=>t.playerId!==delPlayerId);
+    await saveData();
+    renderAll();
+    return;
+  }
+  const delTxId = e.target.getAttribute('data-del-tx');
+  if(delTxId){
+    if(!confirm('¿Eliminar este movimiento?')) return;
+    data.transactions = data.transactions.filter(t=>t.id!==delTxId);
+    await saveData();
+    renderAll();
+    return;
+  }
+});
+
+/* ---------------- INIT ---------------- */
+(async function init(){
+  await loadData();
+  renderMonthSelect();
+  renderAll();
+  document.getElementById('loading').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+})();
+</script>
+</body>
+</html>
